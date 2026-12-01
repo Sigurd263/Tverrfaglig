@@ -1,0 +1,46 @@
+services:
+  db:
+    build: ./database # relativ sti (ikke /database, som betyr rot på maskinen)
+    restart: unless-stopped
+    shm_size: 256mb
+    env_file: .env # POSTGRES_DB / USER / PASSWORD brukes direkte av imaget
+    # ports:
+    #   - "127.0.0.1:5432:5432"     # kun for deg lokalt (DBeaver/psql). Fjern i prod
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  web:
+    build:
+      context: .
+      target: app
+      secrets:
+        - dotenv
+    env_file: .env
+    volumes:
+      - media:/app/media # opplastede filer (produktbilder osv.)
+    depends_on:
+      db:
+        condition: service_healthy # vent til Postgres er klar
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: .
+      target: nginx
+      secrets:
+        - dotenv
+    ports:
+      - "80:8080"
+    volumes:
+      - media:/usr/share/nginx/html/media:ro
+    depends_on:
+      - web
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  media:
+
+secrets:
+  dotenv:
+    file: .env

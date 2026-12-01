@@ -1,0 +1,48 @@
+# Gjelder for build-konteksten i rotmappen (web og nginx).
+# database/ har sin egen kontekst (./database) og trenger ikke dette.
+
+# ---------- Git ----------
+.git
+.gitignore
+.gitattributes
+
+# ---------- Hemmeligheter: aldri inn i imaget ----------
+.env*
+
+# ---------- Python ----------
+**/__pycache__
+**/*.py[cod]
+.venv
+venv
+env
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+
+# ---------- Django ----------
+db.sqlite3
+*.log
+# lages på nytt av collectstatic i builder
+staticfiles
+# kommer fra volum, ikke fra imaget
+media
+
+# ---------- Database ----------
+# egen build-kontekst
+database
+*.sql
+*.dump
+
+# ---------- Docker-filer (trengs ikke inni imaget) ----------
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# ---------- Editor / OS / docs ----------
+.vscode
+.idea
+.DS_Store
+README.md
+node_modules
